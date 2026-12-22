@@ -1,0 +1,38 @@
+# Glucose-insulin-glucagon axis.
+#
+# Parameter defaults and their sources live on GlucoseAxisParams in
+# hpa/models/axes/glucose.py; this file holds metadata, the baseline state and any
+# overrides.
+#
+# This axis runs in MINUTES, unlike the thyroid and adrenal axes, which run in hours.
+# The propagation engine converts between them.
+
+axis:
+  display_name: Glucose-insulin-glucagon axis
+  model: glucose
+  time_unit: min
+  description: >
+    A Bergman minimal model extended with a glucose-sensitive beta cell, a
+    counter-regulatory alpha cell and a cortisol input. Insulin acts through the insulin
+    receptor rather than through plasma insulin directly, so receptor density and
+    receptor sensitivity propagate into glucose disposal.
+
+  initial_state:
+    glucose: 5.0            # mmol/L
+    insulin_action: 0.00345 # 1/min
+    insulin: 60.0           # pmol/L
+    glucagon: 20.0          # pmol/L
+
+  parameters: {}
+
+  scenario_handles:
+    - insulin_sensitivity    # insulin resistance and type 2 diabetes lower it
+    - insulin_secretion_max  # beta-cell failure lowers it
+    - receptor_tau           # insulin receptor downregulation lowers it
+    - cortisol               # raised by Cushing's syndrome
+
+  references:
+    - Bergman RN et al. Quantitative estimation of insulin sensitivity. Am J Physiol 1979.
+    - Bergman RN et al. Physiologic evaluation of factors controlling glucose tolerance.
+      J Clin Invest 1981.
+    - Ferrannini E, Cobelli C. The kinetics of insulin in man. Diabetes Metab Rev 1987.

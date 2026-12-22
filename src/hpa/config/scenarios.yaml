@@ -1,0 +1,197 @@
+# Clinical scenarios, as parameter overrides on the coupled system.
+#
+# Each scenario names the parameters it changes and says, in `expected`, which direction
+# each listed node should move. The test suite checks those directions, so a scenario
+# that stops reproducing its own clinical picture fails the build rather than quietly
+# producing a plausible-looking but wrong table.
+#
+# `multiply` entries scale the current value; `set` entries replace it.
+#
+# These are teaching illustrations of mechanism. They are not diagnostic criteria, they
+# carry no patient variability, and the numbers they produce are not reference ranges.
+
+scenarios:
+  primary_hypothyroidism:
+    display_name: Primary hypothyroidism
+    summary: >
+      The thyroid gland itself fails. Thyroid hormone falls, feedback inhibition on the
+      pituitary is released, and TSH rises steeply.
+    explanation: >
+      Loss of functional thyroid tissue, most often from autoimmune thyroiditis, lowers
+      T4 and T3 output. Because TSH secretion is inhibited by thyroid hormone through a
+      steep relationship, even a small fall in free T4 produces a large rise in TSH,
+      which is why TSH is the screening test rather than T4. The raised TSH drives the
+      remaining tissue harder and partly compensates, so free T4 is still near normal
+      while TSH is already clearly raised: the subclinical pattern. Tissue consequences
+      follow thyroid receptor activation, hence the fall in metabolic rate and the
+      bradycardia.
+    overrides:
+      set:
+        thyroid.thyroid_capacity: 0.3
+    expected:
+      thyroid.TSH: up
+      thyroid.T4: down
+      thyroid.T3: down
+      tr.response: down
+      metabolic_rate.value: down
+      heart_rate.value: down
+
+  subclinical_hypothyroidism:
+    display_name: Subclinical hypothyroidism
+    summary: >
+      Mild loss of thyroid capacity: TSH is clearly raised while free T4 is still inside
+      the reference range.
+    explanation: >
+      The same mechanism as primary hypothyroidism but earlier. It exists as a
+      diagnosis only because the TSH response is so much steeper than the fall in
+      thyroid hormone that provokes it, which this model reproduces: a 15% loss of
+      capacity raises TSH by about a third while free T4 barely moves.
+    overrides:
+      set:
+        thyroid.thyroid_capacity: 0.85
+    expected:
+      thyroid.TSH: up
+      thyroid.T4: down
+
+  graves_disease:
+    display_name: Graves' disease
+    summary: >
+      A stimulating autoantibody drives the thyroid independently of TSH. Thyroid
+      hormone rises and TSH is suppressed to near zero.
+    explanation: >
+      Antibodies against the TSH receptor act as agonists, so the gland is driven even
+      though the pituitary is doing everything it can to stop it. That combination,
+      high thyroid hormone with suppressed TSH, is what distinguishes it from the rare
+      TSH-secreting tumour, where both are high. The model represents the antibody as a
+      TSH-independent term in thyroidal secretion, which is why the feedback loop cannot
+      switch it off.
+    overrides:
+      set:
+        thyroid.trab: 0.8
+    expected:
+      thyroid.TSH: down
+      thyroid.T4: up
+      thyroid.T3: up
+      tr.response: up
+      metabolic_rate.value: up
+      heart_rate.value: up
+
+  cushings_syndrome:
+    display_name: Cushing's syndrome (adrenal adenoma)
+    summary: >
+      Autonomous cortisol secretion from the adrenal. Cortisol is high and ACTH is
+      suppressed.
+    explanation: >
+      An adrenal adenoma secretes cortisol regardless of ACTH. Feedback then suppresses
+      CRH and ACTH, so the biochemical signature is high cortisol with low ACTH, which
+      separates it from pituitary-driven disease where ACTH is normal or high. Free
+      cortisol rises proportionally more than total cortisol because the binding
+      globulin saturates, which is why urinary free cortisol is the sensitive test. The
+      raised cortisol reaches blood glucose through hepatic glucose output and drives
+      the protein catabolism index that stands for the myopathy and skin changes.
+    overrides:
+      set:
+        adrenal.acth_independent_secretion: 600.0
+    expected:
+      adrenal.cortisol: up
+      adrenal.ACTH: down
+      adrenal.CRH: down
+      glucose.glucose: up
+      protein_catabolism.value: up
+
+  addisons_disease:
+    display_name: Addison's disease
+    summary: >
+      The adrenal cortex fails. Cortisol falls and ACTH rises as feedback is released.
+    explanation: >
+      Destruction of the adrenal cortex, usually autoimmune, lowers cortisol output.
+      Loss of feedback raises CRH and ACTH, and it is the high ACTH, sharing a precursor
+      with melanocyte-stimulating hormone, that causes the hyperpigmentation. Partial
+      failure is well compensated by the rise in ACTH, which is why the disease can stay
+      hidden until a stress unmasks it. Blood glucose falls because cortisol's support
+      of hepatic glucose output is lost.
+    overrides:
+      set:
+        adrenal.adrenal_capacity: 0.1
+    expected:
+      adrenal.cortisol: down
+      adrenal.ACTH: up
+      adrenal.CRH: up
+      glucose.glucose: down
+      protein_catabolism.value: down
+
+  insulin_resistance:
+    display_name: Insulin resistance
+    summary: >
+      Reduced insulin sensitivity with intact beta cells: glucose is near normal and
+      insulin is clearly raised.
+    explanation: >
+      Tissues respond less to insulin, so more insulin is needed for the same disposal.
+      The beta cell supplies it, and the result is compensatory hyperinsulinaemia with
+      only a small rise in glucose. This is the state that precedes type 2 diabetes,
+      and it is why fasting insulin moves long before fasting glucose does.
+    overrides:
+      multiply:
+        glucose.insulin_sensitivity: 0.35
+    expected:
+      glucose.glucose: up
+      glucose.insulin: up
+
+  type_2_diabetes:
+    display_name: Type 2 diabetes
+    summary: >
+      Insulin resistance plus beta-cell failure. Glucose rises substantially and insulin
+      can no longer keep up.
+    explanation: >
+      Resistance alone is compensated. Diabetes appears when the beta cell can no longer
+      supply the extra insulin, so the two defects are modelled together: reduced
+      insulin sensitivity and reduced maximal secretion. Compared with the resistance
+      scenario, glucose is far higher while insulin is lower, which is the transition
+      that defines decompensation.
+    overrides:
+      multiply:
+        glucose.insulin_sensitivity: 0.3
+        glucose.insulin_secretion_max: 0.35
+    expected:
+      glucose.glucose: up
+      glucose.egp: up
+
+  thyroid_hormone_resistance:
+    display_name: Receptor resistance (normal hormone, low sensitivity)
+    summary: >
+      Thyroid hormone is normal or high but the tissue cannot respond, because receptor
+      sensitivity is reduced rather than hormone supply.
+    explanation: >
+      This is the scenario that justifies modelling receptors explicitly. Hormone
+      concentration is the usual measurement, and here it is unremarkable; what has
+      changed is the receptor. Tissue responses fall even though the assay is normal.
+      Note that the pituitary feedback receptor is not the tissue receptor in this
+      model, so TSH does not rise as it does in true resistance to thyroid hormone
+      syndrome, where the same receptor defect affects both. That is a limitation of
+      the model, not a claim about the disease.
+    overrides:
+      multiply:
+        tr.sensitivity: 0.2
+    expected:
+      tr.response: down
+      metabolic_rate.value: down
+      heart_rate.value: down
+      thyroid.T3: unchanged
+
+  dexamethasone_suppression:
+    display_name: Dexamethasone suppression test
+    summary: >
+      A synthetic glucocorticoid suppresses the axis without appearing in a cortisol
+      assay, so a normal axis shows a low measured cortisol.
+    explanation: >
+      Dexamethasone binds the glucocorticoid receptor and so feeds back on the
+      hypothalamus and pituitary, but it is not detected by a cortisol assay. In a
+      normal axis the measured cortisol therefore collapses. An autonomous adrenal
+      adenoma does not switch off, which is what makes the test diagnostic; running
+      this scenario together with the Cushing's one shows exactly that contrast.
+    overrides:
+      set:
+        adrenal.exogenous_glucocorticoid: 50.0
+    expected:
+      adrenal.cortisol: down
+      adrenal.ACTH: down

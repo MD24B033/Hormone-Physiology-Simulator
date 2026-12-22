@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Environments
+.venv/
+venv/
+env/
+
+# Tooling caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Streamlit
+.streamlit/secrets.toml
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+.deps/
+# Exported results
+exports/
+*.csv.tmp
+
+# Local settings and experiment output
+.env
+.env.*
+!.env.example
+*.zip
+coverage.xml
+/.*/
+!/.github/
+!/.streamlit/

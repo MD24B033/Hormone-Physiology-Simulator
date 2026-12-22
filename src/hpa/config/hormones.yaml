@@ -1,0 +1,201 @@
+# Hormone kinetics.
+#
+# Every entry is validated against hpa.core.registry.HormoneSpec at load time, so a new
+# hormone can be added here without touching any engine code.
+#
+# Conventions
+# -----------
+# * half_life is the OBSERVED half-life of total hormone, as quoted clinically. The model
+#   converts it to an intrinsic rate constant on free hormone using the free fraction at
+#   reference_total; see hpa.models.kinetics.
+# * protein_capacity and protein_kd describe one lumped carrier protein. They are chosen
+#   together to reproduce the measured free fraction at reference_total, not fitted.
+# * secretion is then whatever is needed for the steady state to sit at reference_total.
+#   Each entry notes the implied daily production so it can be checked against physiology.
+# * calibration_free_fraction pins the free fraction used to convert the observed
+#   half-life into an intrinsic clearance. It is held fixed rather than recomputed, so
+#   that varying the carrier protein changes the free fraction and the total
+#   concentration without changing clearance, which is a property of the metabolising
+#   tissues. The test suite checks it against the carrier parameters.
+# * protein_capacity: 0 means no appreciable carrier protein.
+
+hormones:
+  trh:
+    display_name: Thyrotropin-releasing hormone
+    symbol: TRH
+    unit: pmol/L
+    time_unit: h
+    notes: >
+      Hypophysiotropic peptide delivered through the portal circulation. Peripheral
+      concentrations are not interpretable and portal concentrations are not measurable in
+      humans, so the level is nominal: only relative change is meaningful.
+    kinetics:
+      secretion: 415.9        # pmol/h
+      half_life: 0.0667       # h (4 min)
+      volume_of_distribution: 10.0   # L
+      protein_capacity: 0.0
+      protein_kd: 1.0
+      reference_total: 4.0    # pmol/L, nominal
+    source: >
+      Plasma half-life of TRH is 2-6 min (Jackson, N Engl J Med 1982). Level is nominal.
+
+  tsh:
+    display_name: Thyroid-stimulating hormone
+    symbol: TSH
+    unit: mU/L
+    time_unit: h
+    notes: >
+      Glycoprotein hormone, no significant carrier protein. Reference range 0.4-4.0 mU/L.
+    kinetics:
+      secretion: 5.20         # mU/h -> ~125 mU/day
+      half_life: 1.0          # h (50-60 min)
+      volume_of_distribution: 5.0    # L, close to plasma volume
+      protein_capacity: 0.0
+      protein_kd: 1.0
+      reference_total: 1.5    # mU/L
+    source: >
+      Half-life 50-60 min and distribution essentially intravascular (Ridgway et al.,
+      J Clin Invest 1974). Mid-reference-range concentration 1.5 mU/L.
+
+  t4:
+    display_name: Thyroxine
+    symbol: T4
+    unit: nmol/L
+    time_unit: h
+    notes: >
+      Over 99.9% protein bound, chiefly to TBG. The carrier is modelled as a single site
+      with capacity 300 nmol/L and Kd 0.04 nmol/L, giving a free fraction of 2.0e-4 at a
+      total concentration of 100 nmol/L, i.e. free T4 of 20 pmol/L.
+    kinetics:
+      secretion: 4.13         # nmol/h -> 99 nmol/day ~ 77 ug/day
+      half_life: 168.0        # h (7 days)
+      volume_of_distribution: 10.0   # L
+      protein_capacity: 300.0 # nmol/L of binding sites
+      protein_kd: 0.04        # nmol/L
+      reference_total: 100.0  # nmol/L
+      calibration_free_fraction: 2.0e-4   # held fixed when the carrier is varied
+    source: >
+      Half-life ~7 days, distribution volume ~10 L, daily production 80-100 ug
+      (Larsen & Davies, Williams Textbook of Endocrinology). TBG binding sites ~270-300
+      nmol/L with Kd ~1e-10 M.
+
+  t3:
+    display_name: Triiodothyronine
+    symbol: T3
+    unit: nmol/L
+    time_unit: h
+    notes: >
+      Roughly 20-fold lower TBG affinity than T4, hence the larger carrier Kd, a free
+      fraction near 3e-3 and a far shorter half-life. About 80% of circulating T3 comes
+      from peripheral deiodination of T4 rather than thyroidal secretion.
+    kinetics:
+      secretion: 1.98         # nmol/h -> 47 nmol/day ~ 31 ug/day
+      half_life: 24.0         # h
+      volume_of_distribution: 38.0   # L
+      protein_capacity: 300.0 # nmol/L
+      protein_kd: 0.897       # nmol/L
+      reference_total: 1.8    # nmol/L
+      calibration_free_fraction: 3.0e-3   # held fixed when the carrier is varied
+    source: >
+      Half-life ~1 day, distribution volume 35-40 L, total daily production ~30 ug
+      (Larsen & Davies). Free T3 3-7 pmol/L.
+
+  crh:
+    display_name: Corticotropin-releasing hormone
+    symbol: CRH
+    unit: pmol/L
+    time_unit: h
+    notes: >
+      As for TRH, the concentration is nominal: only relative change is meaningful.
+    kinetics:
+      secretion: 415.9        # pmol/h
+      half_life: 0.1667       # h (10 min)
+      volume_of_distribution: 10.0   # L
+      protein_capacity: 0.0
+      protein_kd: 1.0
+      reference_total: 10.0   # pmol/L, nominal
+    source: >
+      Plasma clearance of CRH is rapid, half-life of the order of 10 min
+      (Schurmeyer et al., J Clin Endocrinol Metab 1984). Level is nominal.
+
+  acth:
+    display_name: Adrenocorticotropic hormone
+    symbol: ACTH
+    unit: pmol/L
+    time_unit: h
+    notes: >
+      Short half-life and no carrier protein, which is why ACTH tracks CRH pulses closely.
+      Reference range roughly 2-11 pmol/L in the morning.
+    kinetics:
+      secretion: 103.9        # pmol/h
+      half_life: 0.1667       # h (10 min)
+      volume_of_distribution: 5.0    # L
+      protein_capacity: 0.0
+      protein_kd: 1.0
+      reference_total: 5.0    # pmol/L
+    source: >
+      Metabolic clearance gives a half-life of 7-12 min (Nicholson et al., Clin Endocrinol
+      1984). Morning concentration ~5 pmol/L (~25 ng/L).
+
+  cortisol:
+    display_name: Cortisol
+    symbol: F
+    unit: nmol/L
+    time_unit: h
+    notes: >
+      About 90-95% bound, mostly to corticosteroid-binding globulin. The lumped carrier
+      (capacity 700 nmol/L, Kd 23.1 nmol/L) gives a free fraction of 0.05 at a total
+      concentration of 275 nmol/L. CBG saturates within the physiological range, so free
+      cortisol rises disproportionately in Cushing's syndrome -- behaviour the single-site
+      model reproduces.
+    kinetics:
+      secretion: 2287.0       # nmol/h -> 55 umol/day ~ 20 mg/day
+      half_life: 1.1667       # h (70 min)
+      volume_of_distribution: 14.0   # L
+      protein_capacity: 700.0 # nmol/L
+      protein_kd: 23.1        # nmol/L
+      reference_total: 275.0  # nmol/L (10 ug/dL)
+      calibration_free_fraction: 0.05   # held fixed when the carrier is varied
+    source: >
+      Half-life 66-80 min, metabolic clearance rate ~200 L/day, daily production
+      9-11 mg/m2 i.e. 15-25 mg (Esteban et al., J Clin Endocrinol Metab 1991).
+      CBG binding capacity ~700 nmol/L, Kd ~3e-8 M.
+
+  insulin:
+    display_name: Insulin
+    symbol: I
+    unit: pmol/L
+    time_unit: min
+    notes: >
+      Time unit is minutes, matching the glucose axis. No carrier protein. Basal
+      concentration 60 pmol/L is about 10 microunits/mL. Hepatic first-pass extraction
+      removes roughly half of secreted insulin; the secretion figure here is the
+      post-hepatic rate that reaches the systemic circulation.
+    kinetics:
+      secretion: 66.5         # pmol/min -> 96 nmol/day ~ 16 U/day post-hepatic
+      half_life: 5.0          # min
+      volume_of_distribution: 8.0    # L
+      protein_capacity: 0.0
+      protein_kd: 1.0
+      reference_total: 60.0   # pmol/L
+    source: >
+      Plasma half-life 4-6 min, distribution volume slightly above plasma volume
+      (Ferrannini & Cobelli, Diabetes Metab Rev 1987). Basal insulin ~10 uU/mL.
+
+  glucagon:
+    display_name: Glucagon
+    symbol: N
+    unit: pmol/L
+    time_unit: min
+    notes: >
+      Time unit is minutes, matching the glucose axis. Basal 20 pmol/L.
+    kinetics:
+      secretion: 23.1         # pmol/min
+      half_life: 6.0          # min
+      volume_of_distribution: 10.0   # L
+      protein_capacity: 0.0
+      protein_kd: 1.0
+      reference_total: 20.0   # pmol/L
+    source: >
+      Half-life 3-6 min; basal concentration 15-25 pmol/L (Alford et al., J Clin
+      Endocrinol Metab 1976).

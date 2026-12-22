@@ -1,0 +1,108 @@
+# The endocrine graph: which components make up the coupled system, how they are
+# wired together, and which influences to draw.
+#
+# A component's `inputs` map an input name on that component to a source elsewhere,
+# written as `component.node`, optionally scaled: `glucose.insulin * 0.001` converts
+# pmol/L to nmol/L in transit. The input name must be one the component reads through
+# its `driven` helper, and the source node must be one the source component exposes;
+# both are checked when the system is built.
+#
+# Effects are not wired here. Each effect declares its own driver in effects.yaml, and
+# the system derives that wire, so the two cannot disagree.
+#
+# `edges` are for display and path finding only. They carry no numerical meaning: the
+# arithmetic lives entirely in the component equations. They are listed because the
+# within-axis feedback loops are implicit in those equations and would otherwise be
+# invisible on the Overview page.
+
+system:
+  display_name: Coupled endocrine system
+  time_unit: h
+  description: >
+    The thyroid, adrenal and glucose axes, three receptors with their own turnover and
+    desensitisation, and three phenomenological tissue readouts. The glucose axis runs
+    in minutes and the other two in hours; the system runs in hours and rescales.
+
+  components:
+    thyroid:
+      kind: axis
+      note: Hypothalamic-pituitary-thyroid axis.
+
+    adrenal:
+      kind: axis
+      note: Hypothalamic-pituitary-adrenal axis.
+
+    glucose:
+      kind: axis
+      inputs:
+        cortisol: adrenal.cortisol
+        receptor_tau: ir.transducer_ratio
+      note: >
+        Takes cortisol from the adrenal axis, which is how glucocorticoid excess raises
+        blood glucose, and its insulin transducer ratio from the insulin receptor, which
+        is how receptor downregulation reaches glucose disposal.
+
+    tr:
+      kind: receptor
+      inputs:
+        ligand: thyroid.T3_free
+      note: Thyroid hormone receptor, driven by free T3.
+
+    gr:
+      kind: receptor
+      inputs:
+        ligand: adrenal.cortisol_free
+      note: Glucocorticoid receptor, driven by free cortisol.
+
+    ir:
+      kind: receptor
+      inputs:
+        ligand: glucose.insulin * 0.001
+      note: Insulin receptor; plasma insulin is in pmol/L and the receptor in nmol/L.
+
+    metabolic_rate:
+      kind: effect
+      note: Resting metabolic rate, from thyroid receptor activation.
+
+    heart_rate:
+      kind: effect
+      note: Resting heart rate, from thyroid receptor activation.
+
+    protein_catabolism:
+      kind: effect
+      note: Protein catabolism index, from glucocorticoid receptor activation.
+
+  edges:
+    # --- thyroid axis -------------------------------------------------
+    - {source: thyroid.TRH, target: thyroid.TSH, sign: "+", label: TRH stimulates TSH}
+    - {source: thyroid.TSH, target: thyroid.T4, sign: "+", label: TSH stimulates the thyroid}
+    - {source: thyroid.TSH, target: thyroid.T3, sign: "+", label: thyroidal T3 secretion}
+    - {source: thyroid.T4, target: thyroid.T3, sign: "+", label: peripheral deiodination}
+    - {source: thyroid.T4, target: thyroid.T4_free, sign: "+", label: carrier equilibrium}
+    - {source: thyroid.T3, target: thyroid.T3_free, sign: "+", label: carrier equilibrium}
+    - {source: thyroid.T3_free, target: thyroid.TSH, sign: "-", label: negative feedback}
+    - {source: thyroid.T4_free, target: thyroid.TSH, sign: "-", label: negative feedback}
+
+    # --- adrenal axis -------------------------------------------------
+    - {source: adrenal.CRH, target: adrenal.ACTH, sign: "+", label: CRH stimulates ACTH}
+    - {source: adrenal.ACTH, target: adrenal.cortisol, sign: "+", label: ACTH stimulates the adrenal}
+    - {source: adrenal.cortisol, target: adrenal.cortisol_free, sign: "+", label: CBG equilibrium}
+    - {source: adrenal.cortisol_free, target: adrenal.CRH, sign: "-", label: negative feedback}
+    - {source: adrenal.cortisol_free, target: adrenal.ACTH, sign: "-", label: negative feedback}
+
+    # --- glucose axis -------------------------------------------------
+    - {source: glucose.glucose, target: glucose.insulin, sign: "+", label: glucose-stimulated secretion}
+    - {source: glucose.glucose, target: glucose.glucagon, sign: "-", label: glucose suppresses glucagon}
+    - {source: glucose.insulin, target: glucose.insulin_action, sign: "+", label: remote insulin action}
+    - {source: glucose.insulin_action, target: glucose.glucose, sign: "-", label: insulin-dependent disposal}
+    - {source: glucose.insulin_action, target: glucose.egp, sign: "-", label: hepatic suppression}
+    - {source: glucose.glucagon, target: glucose.egp, sign: "+", label: glucagon raises hepatic output}
+    - {source: glucose.egp, target: glucose.glucose, sign: "+", label: hepatic glucose output}
+
+    # --- receptors ----------------------------------------------------
+    - {source: tr.surface, target: tr.response, sign: "+", label: receptor density sets the transducer ratio}
+    - {source: tr.coupling, target: tr.response, sign: "+", label: desensitisation lowers coupling}
+    - {source: gr.surface, target: gr.response, sign: "+", label: receptor density sets the transducer ratio}
+    - {source: gr.coupling, target: gr.response, sign: "+", label: desensitisation lowers coupling}
+    - {source: ir.surface, target: ir.transducer_ratio, sign: "+", label: receptor density}
+    - {source: ir.coupling, target: ir.transducer_ratio, sign: "+", label: coupling efficiency}

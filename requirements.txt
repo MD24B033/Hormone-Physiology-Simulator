@@ -1,0 +1,26 @@
+# Runtime + development dependencies.
+# Mirrors pyproject.toml; pyproject is the source of truth.
+#
+# Lower bounds rather than pins, so the project stays installable as the ecosystem
+# moves. The combination it was developed and tested against, on Python 3.12.4:
+#
+#   numpy 2.5.4    scipy 1.18.1   pandas 3.0.6    pydantic 2.14.1  PyYAML 6.0.3
+#   networkx 3.7   streamlit 1.66.0  plotly 7.1.0  SALib 1.6.0
+#   pytest 9.1.1   ruff 0.17.1    black 26.10.1
+#
+# If a future release breaks something, pin to those versions to reproduce.
+numpy>=1.26
+scipy>=1.11
+pandas>=2.1
+pydantic>=2.5
+PyYAML>=6.0
+networkx>=3.2
+streamlit>=1.52
+plotly>=5.18
+SALib>=1.4.7
+
+# development
+pytest>=8.0
+pytest-cov>=4.1
+ruff>=0.3
+black>=24.1

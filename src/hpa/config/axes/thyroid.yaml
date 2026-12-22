@@ -1,0 +1,36 @@
+# Hypothalamic-pituitary-thyroid axis.
+#
+# Parameter defaults, with their units and literature sources, live on
+# ThyroidAxisParams in hpa/models/axes/thyroid.py, so that a value and its provenance
+# never drift apart. This file holds the axis metadata, the baseline state and any
+# overrides of those defaults. An empty `parameters:` block means the model runs on its
+# documented defaults; anything listed there overrides them and is validated, so a
+# mistyped parameter name fails at load time rather than being silently ignored.
+
+axis:
+  display_name: Hypothalamic-pituitary-thyroid axis
+  model: thyroid
+  time_unit: h
+  description: >
+    TRH drives pituitary TSH, TSH drives thyroidal T4 and a little T3, most circulating
+    T3 comes from peripheral deiodination of T4, and free T3 together with locally
+    deiodinated T4 inhibits TSH secretion.
+
+  initial_state:
+    TRH: 4.0        # pmol/L, nominal
+    TSH: 1.5        # mU/L
+    T4: 100.0       # nmol/L total
+    T3: 1.8         # nmol/L total
+
+  parameters: {}
+
+  scenario_handles:
+    - thyroid_capacity    # primary hypothyroidism lowers it
+    - trab                # Graves' disease raises it
+    - k_deiodination      # impaired T4 to T3 conversion
+    - t4_protein_capacity # TBG excess or deficiency
+
+  references:
+    - Dietrich JW et al. Thyroid allostasis. J Clin Endocrinol Metab 2012.
+    - Eisenberg M et al. TSH regulation dynamics. Thyroid 2008.
+    - Larsen PR, Davies TF. Williams Textbook of Endocrinology, thyroid chapters.

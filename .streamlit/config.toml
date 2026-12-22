@@ -1,0 +1,17 @@
+# The charts are built and colour-validated against a light surface (#fcfcfb), so the
+# app pins a light theme rather than offering a dark one that the palette was never
+# checked against. See app/components/theme.py.
+
+[theme]
+base = "light"
+primaryColor = "#2a78d6"
+backgroundColor = "#f9f9f7"
+secondaryBackgroundColor = "#f0efec"
+textColor = "#0b0b0b"
+font = "sans serif"
+
+[server]
+headless = true
+
+[browser]
+gatherUsageStats = false

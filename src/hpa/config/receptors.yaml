@@ -1,0 +1,143 @@
+# Receptors: mass-action binding constants and operational-model response parameters.
+#
+# Validated against hpa.core.registry.ReceptorSpec at load time.
+#
+# Conventions
+# -----------
+# * ligand names a key in hormones.yaml; the test suite checks that every one resolves.
+# * Kd = k_off / k_on. Rate constants are given in the receptor's own time unit.
+# * ka is the agonist dissociation constant used by the operational model. It is
+#   REFERENCED TO PLASMA FREE HORMONE: for intracellular receptors it lumps membrane
+#   transport and nuclear concentration into one constant, so it is not the same number
+#   as a Kd measured on isolated nuclei. Each entry states the baseline occupancy it
+#   produces, which is the quantity that matters for how the simulator behaves.
+# * tau is the transducer ratio R_total / K_E. tau > 1 means a receptor reserve; the
+#   insulin receptor is the textbook spare-receptor system and carries the largest value.
+
+receptors:
+  tr:
+    display_name: Thyroid hormone receptor
+    symbol: TR
+    ligand: t3
+    unit: nmol/L
+    time_unit: h
+    notes: >
+      Nuclear receptor (TR-alpha and TR-beta lumped). Baseline free T3 of 5.4 pmol/L
+      against ka = 6 pmol/L gives ~47% occupancy, placing the baseline on the steep part
+      of the curve where feedback changes are visible.
+    binding:
+      k_on: 600.0        # L/(nmol*h)
+      k_off: 3.6         # 1/h  -> Kd = 6e-3 nmol/L
+      r_total: 1.0       # nmol/L
+      ligand: 0.0054     # nmol/L, baseline free T3
+    response:
+      emax: 1.0
+      ka: 0.006          # nmol/L, referenced to plasma free T3
+      tau: 1.0
+      hill_n: 1.0
+      unit: dimensionless
+      source: >
+        Measured nuclear Kd for T3 is 0.05-0.3 nmol/L (Samuels et al., Endocrinology
+        1974). The value here is ~20-fold lower because it is referenced to plasma free
+        T3 rather than nuclear T3; thyroid hormone is concentrated intracellularly by
+        MCT8-mediated transport. tau = 1 because nuclear receptors show little receptor
+        reserve: transcriptional output tracks occupancy closely, unlike the amplified
+        signalling cascades downstream of a membrane receptor.
+    dynamics:
+      k_int: 0.05        # 1/h; no classic ligand-induced endocytosis for a nuclear receptor
+      k_up: 8.0          # weak dependence of synthesis on occupancy
+      d_max: 0.1         # nuclear receptors barely desensitise
+      tau_up: 48.0       # h
+    source: >
+      Dissociation half-time of T3 from TR is of the order of minutes, so binding is at
+      quasi-equilibrium on the timescale of the thyroid axis. Receptor number changes
+      only modestly with thyroid status, so the regulation terms are weak: with stronger
+      ones the model compensates so completely that hypothyroidism would raise tissue
+      thyroid hormone action, which is the opposite of what it does.
+
+  tshr:
+    display_name: Thyrotropin receptor
+    symbol: TSHR
+    ligand: tsh
+    unit: mU/L
+    time_unit: h
+    notes: >
+      Gs-coupled receptor on the thyroid follicular cell. The stimulating autoantibody of
+      Graves' disease acts here, which is why the thyroid axis carries a separate
+      TSH-independent drive term.
+    binding:
+      k_on: 1.8          # L/(mU*h)
+      k_off: 3.6         # 1/h  -> Kd = 2.0 mU/L
+      r_total: 1.0       # nmol/L
+      ligand: 1.5        # mU/L, baseline TSH
+    response:
+      emax: 1.0
+      ka: 2.0            # mU/L
+      tau: 2.0
+      hill_n: 1.0
+      unit: dimensionless
+      source: >
+        Expressed in bioassay units rather than molar terms; ka is set so that a
+        mid-reference-range TSH of 1.5 mU/L gives ~43% occupancy.
+
+  gr:
+    display_name: Glucocorticoid receptor
+    symbol: GR
+    ligand: cortisol
+    unit: nmol/L
+    time_unit: h
+    notes: >
+      Baseline free cortisol of 13.75 nmol/L against ka = 15 nmol/L gives 48% occupancy.
+      Unlike the thyroid receptor this needs no referencing adjustment: the measured
+      affinity and the free hormone concentration already match.
+    binding:
+      k_on: 0.24         # L/(nmol*h)
+      k_off: 3.6         # 1/h  -> Kd = 15 nmol/L
+      r_total: 1.0       # nmol/L
+      ligand: 13.75      # nmol/L, baseline free cortisol
+    response:
+      emax: 1.0
+      ka: 15.0           # nmol/L
+      tau: 1.0
+      hill_n: 1.0
+      unit: dimensionless
+      source: >
+        GR affinity for cortisol is 10-30 nmol/L (Reul & de Kloet, Endocrinology 1985).
+        The high-affinity mineralocorticoid receptor, Kd ~0.5 nmol/L and saturated at
+        basal cortisol, is not modelled. tau = 1: a nuclear receptor with little reserve.
+    dynamics:
+      k_int: 0.1         # 1/h
+      k_up: 4.0          # glucocorticoid excess does downregulate GR, but only partly
+      d_max: 0.2
+      tau_up: 24.0       # h
+
+  ir:
+    display_name: Insulin receptor
+    symbol: IR
+    ligand: insulin
+    unit: nmol/L
+    time_unit: min
+    notes: >
+      The classic spare-receptor system: maximal glucose transport is reached at well
+      under 10% occupancy. With tau = 10 the model puts the half-maximal response at 8%
+      occupancy, so receptor density can fall substantially before the maximum response
+      does -- the Receptor Lab demonstrates exactly this.
+    binding:
+      k_on: 12.0         # L/(nmol*min)
+      k_off: 3.6         # 1/min -> Kd = 0.3 nmol/L
+      r_total: 1.0       # nmol/L
+      ligand: 0.06       # nmol/L, baseline free insulin (60 pmol/L)
+    response:
+      emax: 1.0
+      ka: 0.3            # nmol/L
+      tau: 10.0
+      hill_n: 1.0
+      unit: dimensionless
+      source: >
+        Insulin receptor Kd 0.1-1 nmol/L; maximal biological effect at low fractional
+        occupancy (Kono & Barham, J Biol Chem 1971; Gammeltoft, Physiol Rev 1984).
+    dynamics:
+      k_int: 0.5         # 1/min; insulin receptors are internalised briskly
+      k_up: 1.0          # chronic hyperinsulinaemia downregulates the receptor
+      d_max: 0.3
+      tau_up: 1440.0     # min, i.e. one day

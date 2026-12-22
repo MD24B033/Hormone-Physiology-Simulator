@@ -1,0 +1,82 @@
+# Downstream physiological effects.
+#
+# EVERY MAPPING HERE IS PHENOMENOLOGICAL. These are curve shapes with the right sign,
+# the right rough magnitude and the right baseline. They are not mechanistic, they are
+# not fitted to data, and they must not be read as predictions for any patient. The
+# phenomenological flag below is rendered as a caption in the interface and is checked
+# by the test suite.
+#
+# baseline_activation is the receptor response the driving component produces at the
+# healthy baseline. The effect is constructed to return exactly baseline_output there,
+# so the whole system sits at its reference values with no tuning.
+#
+# Formulas:
+#   proportional  y = y0 [1 + g (a/a0 - 1)]
+#   hill          y = y0 + dmax [Hill(a) - Hill(a0)]
+
+effects:
+  metabolic_rate:
+    display_name: Resting metabolic rate
+    unit: kcal/day
+    driver: tr.response
+    formula: proportional
+    baseline_output: 1600.0
+    baseline_activation: 0.32141
+    elasticity: 0.7
+    floor: 400.0
+    phenomenological: true
+    description: >
+      Resting metabolic rate scaled by thyroid receptor activation. With an elasticity
+      of 0.7 the model gives about -38% in severe hypothyroidism and +21% in marked
+      thyrotoxicosis, against measured ranges of -25 to -40% and +25 to +60%. The upper
+      end is compressed because the operational model caps the achievable receptor
+      response at Emax*tau/(1+tau), which is half of Emax at the thyroid receptor's
+      tau of 1.
+    source: >
+      Resting energy expenditure falls 25-40% in overt hypothyroidism and rises 25-60%
+      in thyrotoxicosis (Kim, Thyroid 2008). Magnitude only; the curve shape is assumed.
+
+  heart_rate:
+    display_name: Resting heart rate
+    unit: bpm
+    driver: tr.response
+    formula: hill
+    baseline_output: 70.0
+    baseline_activation: 0.32141
+    delta_max: 2000.0
+    k_half: 1.0
+    hill_n: 4.0
+    floor: 35.0
+    phenomenological: true
+    description: >
+      Heart rate rises steeply with thyroid receptor activation. The half-constant sits
+      well above the range the model operates in, so over that range the Hill is in its
+      convex region and behaves like a power law: the curve is flat-ish below baseline
+      and climbs sharply above it. That shape is what reproduces the clinical endpoints
+      given how far the receptor response can actually move -- about 50 bpm in severe
+      hypothyroidism, 59 bpm in overt hypothyroidism and 108 bpm in marked
+      thyrotoxicosis. The large delta_max is a consequence of working in the foot of the
+      curve, not a claim that heart rate could reach it.
+    source: >
+      Thyroid hormone raises heart rate through increased beta-adrenergic responsiveness
+      and direct effects on the sinoatrial node (Klein & Ojamaa, N Engl J Med 2001).
+      Shape assumed; endpoints chosen to match the clinical range.
+
+  protein_catabolism:
+    display_name: Protein catabolism index
+    unit: dimensionless
+    driver: gr.response
+    formula: proportional
+    baseline_output: 1.0
+    baseline_activation: 0.32353
+    elasticity: 1.0
+    floor: 0.0
+    phenomenological: true
+    description: >
+      A unitless index of glucocorticoid-driven protein breakdown, 1 at normal cortisol.
+      It stands for the proximal myopathy, thin skin and poor wound healing of
+      glucocorticoid excess, and is deliberately an index rather than a measured
+      quantity because no single measurement captures it.
+    source: >
+      Glucocorticoids promote skeletal muscle proteolysis in proportion to exposure
+      (Schakman et al., J Endocrinol 2008). Index only.

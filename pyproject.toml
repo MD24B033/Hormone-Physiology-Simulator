@@ -1,0 +1,74 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hormone-physiology-analyser"
+version = "0.1.0"
+description = "Interactive simulation of endocrine physiology: hormone kinetics, receptor binding and feedback axes."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Nipun Bargal" }]
+keywords = ["endocrinology", "physiology", "ODE", "simulation", "pharmacodynamics"]
+
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "pandas>=2.1",
+    "pydantic>=2.5",
+    "PyYAML>=6.0",
+    "networkx>=3.2",
+    "streamlit>=1.52",
+    "plotly>=5.18",
+    "SALib>=1.4.7",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=4.1",
+    "ruff>=0.3",
+    "black>=24.1",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+hpa = ["config/*.yaml", "config/**/*.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+filterwarnings = ["error::RuntimeWarning"]
+
+[tool.black]
+line-length = 100
+target-version = ["py311"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests", "app"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "C4", "SIM", "ARG", "D"]
+ignore = [
+    "D203",  # conflicts with D211
+    "D213",  # conflicts with D212
+    "E741",  # ambiguous names: L (ligand) and I (insulin) are the physiological symbols
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Test names are the documentation; requiring a docstring on each one adds noise.
+# ARG005 allows lambdas that must accept an argument they do not use, such as a
+# constant secretion function S(t).
+"tests/*" = ["D100", "D101", "D102", "D103", "D104", "ARG001", "ARG005"]
+# Streamlit pages are scripts, not modules: they insert the app root on the
+# path before importing shared components, so the import block cannot be at the
+# very top, and their top-level code is the page itself.
+"app/**/*.py" = ["D100", "D103", "E402"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"

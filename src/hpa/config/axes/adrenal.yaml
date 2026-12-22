@@ -1,0 +1,38 @@
+# Hypothalamic-pituitary-adrenal axis.
+#
+# As for the thyroid axis, parameter defaults and their sources live on
+# AdrenalAxisParams in hpa/models/axes/adrenal.py; this file holds metadata, the baseline
+# state and any overrides.
+#
+# Note that circadian_amplitude defaults to 0. An oscillating system has no fixed point,
+# so steady-state work needs the drive switched off; the Simulator page turns it on for
+# time courses.
+
+axis:
+  display_name: Hypothalamic-pituitary-adrenal axis
+  model: adrenal
+  time_unit: h
+  description: >
+    CRH drives pituitary ACTH, ACTH drives adrenal cortisol, and free cortisol inhibits
+    both CRH and ACTH secretion. An optional cosine circadian drive acts on CRH and, via
+    the adrenal clock, on adrenal sensitivity to ACTH, together reproducing the
+    early-morning cortisol peak.
+
+  initial_state:
+    CRH: 10.0       # pmol/L, nominal
+    ACTH: 5.0       # pmol/L
+    cortisol: 275.0 # nmol/L total
+
+  parameters: {}
+
+  scenario_handles:
+    - adrenal_capacity            # Addison's disease lowers it
+    - acth_independent_secretion  # adrenal adenoma in Cushing's syndrome
+    - exogenous_glucocorticoid    # dexamethasone suppression test
+    - circadian_amplitude         # 1.0 for a realistic daily swing
+    - adrenal_circadian_coupling  # how far the drive bypasses the feedback loop
+
+  references:
+    - Esteban NV et al. Daily cortisol production rate. J Clin Endocrinol Metab 1991.
+    - Bangsgaard EO, Ottesen JT. Patient specific modelling of the HPA axis. Math Biosci 2017.
+    - Walker JJ et al. Origin of ultradian pulsatility in the HPA axis. Proc R Soc B 2010.
